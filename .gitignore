@@ -5,3 +5,4 @@ dist-ssr/
 .worktrees/
 worktrees/
 coverage/
+*.tsbuildinfo
