@@ -1,14 +1,36 @@
 export type TemplateId = 'classic-ats' | 'modern-clean' | 'minimalist';
 export type CVLanguage = 'id' | 'en';
 export type PaperSize = 'a4' | 'letter';
+export type LinkDisplayMode = 'url' | 'label';
+export type FontFamily =
+  | 'default'
+  | 'inter'
+  | 'roboto'
+  | 'arial'
+  | 'calibri'
+  | 'georgia'
+  | 'times'
+  | 'merriweather';
 export type FontScale = 'sm' | 'md' | 'lg';
 export type SpacingScale = 'compact' | 'normal' | 'relaxed';
 export type SectionKey =
   | 'experience'
+  | 'organizations'
   | 'education'
   | 'skills'
   | 'projects'
+  | 'awards'
   | 'certifications';
+
+export const ALL_SECTION_KEYS: readonly SectionKey[] = [
+  'education',
+  'experience',
+  'organizations',
+  'projects',
+  'skills',
+  'awards',
+  'certifications',
+];
 
 export interface ProfileLink {
   id: string;
@@ -46,8 +68,30 @@ export interface EducationItem {
   fieldOfStudy: string;
   startDate: string;
   endDate: string;
+  isCurrent?: boolean;
+  semester?: string;
   gpa?: string;
+  relevantCoursework?: string;
   highlights: string[];
+}
+
+export interface OrganizationItem {
+  id: string;
+  organization: string;
+  role: string;
+  location: string;
+  startDate: string; // YYYY-MM
+  endDate: string;   // YYYY-MM
+  isCurrent: boolean;
+  highlights: string[];
+}
+
+export interface AwardItem {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  description?: string;
 }
 
 export interface SkillGroup {
@@ -79,8 +123,10 @@ export interface CVMeta {
   language: CVLanguage;
   paperSize: PaperSize;
   accentColor: string;
+  fontFamily: FontFamily;
   fontScale: FontScale;
   spacingScale: SpacingScale;
+  linkDisplayMode: LinkDisplayMode;
   sectionOrder: SectionKey[];
 }
 
@@ -88,8 +134,10 @@ export interface CVData {
   meta: CVMeta;
   profile: PersonalProfile;
   experiences: ExperienceItem[];
+  organizations: OrganizationItem[];
   educations: EducationItem[];
   skillGroups: SkillGroup[];
   projects: ProjectItem[];
+  awards: AwardItem[];
   certifications: CertificationItem[];
 }

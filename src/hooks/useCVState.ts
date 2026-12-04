@@ -2,10 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import { CVData, CVMeta, PersonalProfile, SectionKey } from '../types/cv';
 import { DEFAULT_CV } from '../data/defaultCV';
 import { SAMPLE_CV } from '../data/sampleCV';
+import { SamplePresetId, getSamplePreset } from '../data/samplePresets';
 import { parseCVJson } from '../utils/jsonIO';
 import { moveItem } from '../utils/reorder';
 
 export const STORAGE_KEY = 'cv_ats_maker_draft_v1';
+
+export const SECTION_ORDER_PRESETS: Record<'student' | 'professional', SectionKey[]> = {
+  student: [
+    'education',
+    'organizations',
+    'projects',
+    'awards',
+    'experience',
+    'skills',
+    'certifications',
+  ],
+  professional: [
+    'experience',
+    'education',
+    'skills',
+    'projects',
+    'organizations',
+    'awards',
+    'certifications',
+  ],
+};
 
 function loadInitialCV(): CVData {
   try {
@@ -58,9 +80,21 @@ export function useCVState() {
     }));
   };
 
+  const applySectionPreset = (mode: 'student' | 'professional') => {
+    setCV((prev) => ({
+      ...prev,
+      meta: {
+        ...prev.meta,
+        sectionOrder: [...SECTION_ORDER_PRESETS[mode]],
+      },
+    }));
+  };
+
   const replaceCV = (next: CVData) => setCV(structuredClone(next));
   const resetToEmpty = () => setCV(structuredClone(DEFAULT_CV));
-  const loadSample = () => setCV(structuredClone(SAMPLE_CV));
+  const loadSample = (presetId?: SamplePresetId) => {
+    setCV(presetId ? getSamplePreset(presetId) : structuredClone(SAMPLE_CV));
+  };
 
   return {
     cv,
@@ -69,6 +103,7 @@ export function useCVState() {
     updateMeta,
     updateProfile,
     moveSection,
+    applySectionPreset,
     replaceCV,
     resetToEmpty,
     loadSample,

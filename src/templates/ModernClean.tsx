@@ -1,27 +1,25 @@
 import { CVData } from '../types/cv';
 import { getCVLabels } from '../data/labels';
 import {
+  ContactLine,
   FONT_SCALE_CLASS,
+  RichText,
   SPACING_SCALE_CLASS,
   SectionHeading,
+  getArticleFontStyle,
   renderOrderedSections,
 } from './shared';
 
 export function ModernClean({ data }: { data: CVData }) {
   const { profile, meta } = data;
   const labels = getCVLabels(meta.language);
-  const contacts = [
-    profile.email,
-    profile.phone,
-    profile.location,
-    ...profile.links.map((l) => l.url || l.label),
-  ].filter(Boolean);
 
   return (
     <article
+      style={getArticleFontStyle(meta.fontFamily)}
       className={`font-sans text-slate-900 ${FONT_SCALE_CLASS[meta.fontScale]} ${SPACING_SCALE_CLASS[meta.spacingScale]}`}
     >
-      <header className="flex items-center justify-between gap-4 border-b pb-3" style={{ borderColor: meta.accentColor }}>
+      <header className="flex items-center justify-between gap-4 pb-1">
         <div>
           <h1 className="text-[1.9em] font-extrabold tracking-tight" style={{ color: meta.accentColor }}>
             {profile.fullName || 'Nama Lengkap'}
@@ -29,9 +27,12 @@ export function ModernClean({ data }: { data: CVData }) {
           {profile.targetRole && (
             <p className="text-[1.12em] font-semibold text-slate-700">{profile.targetRole}</p>
           )}
-          {contacts.length > 0 && (
-            <p className="mt-1.5 text-[0.92em] text-slate-600">{contacts.join(' • ')}</p>
-          )}
+          <ContactLine
+            profile={profile}
+            linkDisplayMode={meta.linkDisplayMode}
+            separator=" • "
+            className="mt-1.5 text-[0.92em] text-slate-600"
+          />
         </div>
         {profile.showPhoto && profile.photoDataUrl && (
           <img
@@ -45,7 +46,9 @@ export function ModernClean({ data }: { data: CVData }) {
       {profile.summary && (
         <section className="space-y-1">
           <SectionHeading title={labels.summary} variant="modern" accentColor={meta.accentColor} />
-          <p className="text-slate-800">{profile.summary}</p>
+          <p className="text-slate-800">
+            <RichText text={profile.summary} />
+          </p>
         </section>
       )}
 

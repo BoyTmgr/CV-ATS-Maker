@@ -41,6 +41,7 @@ export function ProfileForm({ profile, templateId, onChange }: Props) {
           Posisi / Peran Target
           <input
             type="text"
+            placeholder="mis. Mahasiswa S1 — Melamar Magang UI/UX atau Staf Acara"
             value={profile.targetRole}
             onChange={(e) => update({ targetRole: e.target.value })}
             className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm"
@@ -79,15 +80,20 @@ export function ProfileForm({ profile, templateId, onChange }: Props) {
         Ringkasan Singkat (Summary)
         <textarea
           rows={3}
+          placeholder="Ceritakan status kuliah/pengalaman, minat bidang, dan tujuan melamar magang, organisasi, atau pekerjaan."
           value={profile.summary}
           onChange={(e) => update({ summary: e.target.value })}
           className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1.5 text-sm"
         />
+        <p className="mt-1 text-[11px] font-normal text-slate-500">
+          Tip: Sisipkan tautan di ringkasan atau poin pencapaian dengan format{' '}
+          <code className="rounded bg-slate-100 px-1">[teks](https://link.com)</code>.
+        </p>
       </label>
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-slate-700">Tautan (LinkedIn / GitHub / Portofolio)</span>
+          <span className="text-xs font-medium text-slate-700">Tautan (LinkedIn / GitHub / Portofolio / Behance)</span>
           <button
             type="button"
             onClick={addLink}

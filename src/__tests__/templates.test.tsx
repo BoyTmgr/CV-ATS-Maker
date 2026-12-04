@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { TemplateRenderer } from '../templates/TemplateRenderer';
 import { SAMPLE_CV } from '../data/sampleCV';
+import { getSamplePreset } from '../data/samplePresets';
 import { CVData } from '../types/cv';
 
 describe('CV Templates', () => {
@@ -16,7 +17,7 @@ describe('CV Templates', () => {
     };
     render(<TemplateRenderer data={data} />);
     expect(screen.getByText('Raka Pratama')).toBeInTheDocument();
-    expect(screen.getByText('Pengalaman Kerja & Organisasi')).toBeInTheDocument();
+    expect(screen.getByText('Pengalaman Kerja & Magang')).toBeInTheDocument();
     expect(screen.queryByAltText(/Foto/i)).not.toBeInTheDocument();
   });
 
@@ -31,7 +32,7 @@ describe('CV Templates', () => {
       },
     };
     render(<TemplateRenderer data={data} />);
-    expect(screen.getByText('Work & Organizational Experience')).toBeInTheDocument();
+    expect(screen.getByText('Work & Internship Experience')).toBeInTheDocument();
     expect(screen.getByAltText(/Raka Pratama/i)).toBeInTheDocument();
   });
 
@@ -44,5 +45,150 @@ describe('CV Templates', () => {
     render(<TemplateRenderer data={data} />);
     expect(screen.queryByText('Proyek')).not.toBeInTheDocument();
     expect(screen.queryByText('Sertifikasi')).not.toBeInTheDocument();
+  });
+
+  it('leaves inline fontFamily empty on default and applies chosen font stack on templates', () => {
+    const defaultData: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      meta: { ...SAMPLE_CV.meta, templateId: 'classic-ats', fontFamily: 'default' },
+    };
+    const { container, rerender } = render(<TemplateRenderer data={defaultData} />);
+    expect(container.querySelector('article')?.style.fontFamily).toBe('');
+
+    const georgiaModern: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      meta: { ...SAMPLE_CV.meta, templateId: 'modern-clean', fontFamily: 'georgia' },
+    };
+    rerender(<TemplateRenderer data={georgiaModern} />);
+    expect(container.querySelector('article')?.style.fontFamily).toContain('Georgia');
+
+    const interClassic: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      meta: { ...SAMPLE_CV.meta, templateId: 'classic-ats', fontFamily: 'inter' },
+    };
+    rerender(<TemplateRenderer data={interClassic} />);
+    expect(container.querySelector('article')?.style.fontFamily).toContain('Inter');
+  });
+
+  it('renders active student details, organizations, awards, and switches to English labels', () => {
+    const studentInternId = getSamplePreset('student-intern');
+    const { rerender } = render(<TemplateRenderer data={studentInternId} />);
+
+    expect(screen.getByText('Organisasi & Kepanitiaan')).toBeInTheDocument();
+    expect(screen.getByText('Prestasi & Penghargaan')).toBeInTheDocument();
+    expect(screen.getByText(/Mata Kuliah Relevan:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Semester 6 \| IPK:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Perkiraan Jul 2027/i)).toBeInTheDocument();
+
+    const studentInternEn: CVData = {
+      ...studentInternId,
+      meta: { ...studentInternId.meta, language: 'en' },
+    };
+    rerender(<TemplateRenderer data={studentInternEn} />);
+    expect(screen.getByText('Organizations & Committees')).toBeInTheDocument();
+    expect(screen.getByText('Honors & Awards')).toBeInTheDocument();
+    expect(screen.getByText(/Relevant Coursework:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Expected Jul 2027/i)).toBeInTheDocument();
+  });
+
+  it('hides work experience when empty on student-org preset while keeping organizations and awards', () => {
+    const studentOrg = getSamplePreset('student-org');
+    render(<TemplateRenderer data={studentOrg} />);
+
+    expect(screen.queryByText('Pengalaman Kerja & Magang')).not.toBeInTheDocument();
+    expect(screen.getByText('Organisasi & Kepanitiaan')).toBeInTheDocument();
+    expect(screen.getByText('Prestasi & Penghargaan')).toBeInTheDocument();
+  });
+
+  it('renders header without bottom divider border across all templates', () => {
+    const templates = ['classic-ats', 'modern-clean', 'minimalist'] as const;
+    for (const templateId of templates) {
+      const data: CVData = {
+        ...structuredClone(SAMPLE_CV),
+        meta: { ...SAMPLE_CV.meta, templateId },
+      };
+      const { container, unmount } = render(<TemplateRenderer data={data} />);
+      const header = container.querySelector('header');
+      expect(header).not.toBeNull();
+      expect(header?.className).not.toMatch(/\bborder-b(?:-2)?\b/);
+      unmount();
+    }
+  });
+
+  it('renders active clickable hyperlinks in url mode and label mode across ID and EN', () => {
+    const urlModeData: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      meta: { ...SAMPLE_CV.meta, templateId: 'classic-ats', language: 'id', linkDisplayMode: 'url' },
+    };
+    const { rerender } = render(<TemplateRenderer data={urlModeData} />);
+
+    expect(screen.getByRole('link', { name: 'raka.pratama@example.com' })).toHaveAttribute(
+      'href',
+      'mailto:raka.pratama@example.com'
+    );
+    expect(screen.getByRole('link', { name: 'linkedin.com/in/rakapratama' })).toHaveAttribute(
+      'href',
+      'https://linkedin.com/in/rakapratama'
+    );
+    expect(
+      screen.getByRole('link', { name: 'github.com/rakapratama/klinik-antrean' })
+    ).toHaveAttribute('href', 'https://github.com/rakapratama/klinik-antrean');
+    expect(screen.getByRole('link', { name: 'coursera.org/verify/example123' })).toHaveAttribute(
+      'href',
+      'https://coursera.org/verify/example123'
+    );
+
+    const labelModeId: CVData = {
+      ...urlModeData,
+      meta: { ...urlModeData.meta, linkDisplayMode: 'label' },
+    };
+    rerender(<TemplateRenderer data={labelModeId} />);
+    expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://linkedin.com/in/rakapratama'
+    );
+    expect(screen.getByRole('link', { name: 'Lihat Proyek' })).toHaveAttribute(
+      'href',
+      'https://github.com/rakapratama/klinik-antrean'
+    );
+    expect(screen.getByRole('link', { name: 'Lihat Kredensial' })).toHaveAttribute(
+      'href',
+      'https://coursera.org/verify/example123'
+    );
+
+    const labelModeEn: CVData = {
+      ...labelModeId,
+      meta: { ...labelModeId.meta, language: 'en' },
+    };
+    rerender(<TemplateRenderer data={labelModeEn} />);
+    expect(screen.getByRole('link', { name: 'View Project' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View Credential' })).toBeInTheDocument();
+  });
+
+  it('renders inline markdown links in summary and bullets while blocking unsafe schemes', () => {
+    const data: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      profile: {
+        ...SAMPLE_CV.profile,
+        summary: 'Cek [Portofolio](portfolio.example.com) dan [Bad](javascript:alert(1)).',
+      },
+      experiences: [
+        {
+          ...SAMPLE_CV.experiences[0],
+          highlights: ['Membangun [Dashboard](https://demo.example.com) untuk tim.'],
+        },
+      ],
+    };
+    render(<TemplateRenderer data={data} />);
+
+    expect(screen.getByRole('link', { name: 'Portofolio' })).toHaveAttribute(
+      'href',
+      'https://portfolio.example.com'
+    );
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+      'href',
+      'https://demo.example.com'
+    );
+    expect(screen.queryByRole('link', { name: 'Bad' })).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
-import { CVData } from '../types/cv';
+import { ALL_SECTION_KEYS, CVData, LinkDisplayMode, SectionKey } from '../types/cv';
+import { isValidFontFamily } from '../data/fonts';
 
 export type ParseCVResult =
   | { ok: true; data: CVData }
@@ -6,6 +7,29 @@ export type ParseCVResult =
 
 export function serializeCVJson(data: CVData): string {
   return JSON.stringify(data, null, 2);
+}
+
+function normalizeSectionOrder(rawOrder: unknown): SectionKey[] {
+  const validSet = new Set<SectionKey>(ALL_SECTION_KEYS);
+  const seen = new Set<SectionKey>();
+  const ordered: SectionKey[] = [];
+
+  if (Array.isArray(rawOrder)) {
+    for (const item of rawOrder) {
+      if (typeof item === 'string' && validSet.has(item as SectionKey) && !seen.has(item as SectionKey)) {
+        seen.add(item as SectionKey);
+        ordered.push(item as SectionKey);
+      }
+    }
+  }
+
+  for (const key of ALL_SECTION_KEYS) {
+    if (!seen.has(key)) {
+      ordered.push(key);
+    }
+  }
+
+  return ordered;
 }
 
 export function parseCVJson(raw: string): ParseCVResult {
@@ -29,7 +53,27 @@ export function parseCVJson(raw: string): ParseCVResult {
         error: 'Format file JSON tidak sesuai dengan struktur CV ATS Maker.',
       };
     }
-    return { ok: true, data: parsed as CVData };
+    const fontFamily = isValidFontFamily(parsed.meta.fontFamily)
+      ? parsed.meta.fontFamily
+      : 'default';
+    const linkDisplayMode: LinkDisplayMode =
+      parsed.meta.linkDisplayMode === 'label' || parsed.meta.linkDisplayMode === 'url'
+        ? parsed.meta.linkDisplayMode
+        : 'url';
+    return {
+      ok: true,
+      data: {
+        ...(parsed as CVData),
+        organizations: Array.isArray(parsed.organizations) ? parsed.organizations : [],
+        awards: Array.isArray(parsed.awards) ? parsed.awards : [],
+        meta: {
+          ...parsed.meta,
+          fontFamily,
+          linkDisplayMode,
+          sectionOrder: normalizeSectionOrder(parsed.meta.sectionOrder),
+        },
+      },
+    };
   } catch {
     return {
       ok: false,

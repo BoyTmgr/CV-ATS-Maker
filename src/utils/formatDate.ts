@@ -27,3 +27,19 @@ export function formatPeriod(
   if (start && end) return `${start} – ${end}`;
   return start || end;
 }
+
+export function formatEducationPeriod(
+  startDate: string,
+  endDate: string,
+  isCurrent: boolean,
+  lang: CVLanguage
+): string {
+  if (!isCurrent) {
+    return formatPeriod(startDate, endDate, false, lang);
+  }
+  const start = formatYearMonth(startDate, lang);
+  const labels = getCVLabels(lang);
+  const formattedEnd = formatYearMonth(endDate, lang);
+  const end = formattedEnd ? `${labels.expected} ${formattedEnd}` : labels.present;
+  return start ? `${start} – ${end}` : end;
+}

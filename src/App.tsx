@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useCVState } from './hooks/useCVState';
+import { SamplePresetId } from './data/samplePresets';
 import { TopToolbar } from './components/layout/TopToolbar';
 import { EditorPanel } from './components/editor/EditorPanel';
 import { PreviewPane } from './components/preview/PreviewPane';
@@ -11,6 +12,7 @@ export default function App() {
     saveError,
     updateMeta,
     moveSection,
+    applySectionPreset,
     replaceCV,
     resetToEmpty,
     loadSample,
@@ -18,9 +20,9 @@ export default function App() {
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit');
 
-  const handleLoadSample = () => {
+  const handleLoadSample = (presetId: SamplePresetId) => {
     if (window.confirm('Muat contoh data CV? Perubahan saat ini akan diganti.')) {
-      loadSample();
+      loadSample(presetId);
     }
   };
 
@@ -54,7 +56,7 @@ export default function App() {
       )}
 
       {/* Mobile Mode Switcher */}
-      <div className="no-print sticky top-[61px] z-10 flex border-b border-slate-200 bg-white lg:hidden">
+      <div className="no-print sticky top-0 z-10 flex border-b border-slate-200 bg-white lg:hidden">
         <button
           type="button"
           onClick={() => setMobileTab('edit')}
@@ -83,7 +85,12 @@ export default function App() {
             mobileTab === 'preview' ? 'hidden lg:block' : 'block'
           }`}
         >
-          <EditorPanel cv={cv} setCV={setCV} onMoveSection={moveSection} />
+          <EditorPanel
+            cv={cv}
+            setCV={setCV}
+            onMoveSection={moveSection}
+            onApplySectionPreset={applySectionPreset}
+          />
         </div>
 
         <div
@@ -91,7 +98,7 @@ export default function App() {
             mobileTab === 'edit' ? 'hidden lg:block' : 'block'
           } print:block!`}
         >
-          <div className="lg:sticky lg:top-20">
+          <div className="lg:sticky lg:top-[116px]">
             <PreviewPane data={cv} />
           </div>
         </div>

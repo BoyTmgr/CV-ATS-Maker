@@ -17,7 +17,10 @@ export function EducationForm({ items, onChange }: Props) {
         fieldOfStudy: '',
         startDate: '',
         endDate: '',
+        isCurrent: false,
+        semester: '',
         gpa: '',
+        relevantCoursework: '',
         highlights: [],
       },
     ]);
@@ -67,22 +70,24 @@ export function EducationForm({ items, onChange }: Props) {
               Institusi / Universitas
               <input
                 type="text"
+                placeholder="mis. Universitas Gadjah Mada / Politeknik Negeri"
                 value={item.institution}
                 onChange={(e) => updateItem(idx, { institution: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
               />
             </label>
             <label className="block text-xs font-medium text-slate-700">
-              Jenjang (mis. S1 / D3)
+              Jenjang (mis. S1 / D3 / D4 / SMA)
               <input
                 type="text"
+                placeholder="mis. S1"
                 value={item.degree}
                 onChange={(e) => updateItem(idx, { degree: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
               />
             </label>
             <label className="block text-xs font-medium text-slate-700">
-              Jurusan
+              Jurusan / Program Studi
               <input
                 type="text"
                 value={item.fieldOfStudy}
@@ -100,7 +105,9 @@ export function EducationForm({ items, onChange }: Props) {
               />
             </label>
             <label className="block text-xs font-medium text-slate-700">
-              Selesai (YYYY-MM)
+              {item.isCurrent
+                ? 'Perkiraan Lulus (Opsional, kosongkan = Saat ini)'
+                : 'Selesai (YYYY-MM)'}
               <input
                 type="month"
                 value={item.endDate}
@@ -108,19 +115,48 @@ export function EducationForm({ items, onChange }: Props) {
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
               />
             </label>
-            <label className="block text-xs font-medium text-slate-700 sm:col-span-2">
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-700 sm:col-span-2">
+              <input
+                type="checkbox"
+                checked={Boolean(item.isCurrent)}
+                onChange={(e) => updateItem(idx, { isCurrent: e.target.checked })}
+              />
+              Masih berkuliah di sini (Mahasiswa Aktif)
+            </label>
+            <label className="block text-xs font-medium text-slate-700">
+              Semester / Status (Opsional)
+              <input
+                type="text"
+                placeholder="mis. Semester 5"
+                value={item.semester || ''}
+                onChange={(e) => updateItem(idx, { semester: e.target.value })}
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
+              />
+            </label>
+            <label className="block text-xs font-medium text-slate-700">
               IPK / Nilai (Opsional)
               <input
                 type="text"
+                placeholder="mis. 3.85 / 4.00"
                 value={item.gpa || ''}
                 onChange={(e) => updateItem(idx, { gpa: e.target.value })}
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
+              />
+            </label>
+            <label className="block text-xs font-medium text-slate-700 sm:col-span-2">
+              Mata Kuliah Relevan (Opsional)
+              <input
+                type="text"
+                placeholder="mis. Struktur Data, Pemrograman Web, Manajemen Proyek"
+                value={item.relevantCoursework || ''}
+                onChange={(e) => updateItem(idx, { relevantCoursework: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
               />
             </label>
           </div>
 
           <label className="block text-xs font-medium text-slate-700">
-            Prestasi / Aktivitas Relevan (1 baris = 1 bullet)
+            Prestasi / Aktivitas Akademik (1 baris = 1 bullet)
             <textarea
               rows={2}
               value={item.highlights.join('\n')}

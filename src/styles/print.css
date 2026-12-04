@@ -25,4 +25,9 @@
     max-width: none !important;
     min-height: 0 !important;
   }
+
+  .cv-link {
+    color: inherit !important;
+    text-decoration-color: #94a3b8 !important;
+  }
 }

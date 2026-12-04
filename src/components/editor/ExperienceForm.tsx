@@ -64,9 +64,10 @@ export function ExperienceForm({ items, onChange }: Props) {
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <label className="block text-xs font-medium text-slate-700">
-              Perusahaan / Organisasi
+              Perusahaan / Instansi
               <input
                 type="text"
+                placeholder="mis. PT Solusi Digital / Lab Kampus"
                 value={item.company}
                 onChange={(e) => updateItem(idx, { company: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -76,6 +77,7 @@ export function ExperienceForm({ items, onChange }: Props) {
               Jabatan / Peran
               <input
                 type="text"
+                placeholder="mis. Frontend Engineer Intern / Asisten Lab"
                 value={item.role}
                 onChange={(e) => updateItem(idx, { role: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -115,7 +117,7 @@ export function ExperienceForm({ items, onChange }: Props) {
                 checked={item.isCurrent}
                 onChange={(e) => updateItem(idx, { isCurrent: e.target.checked })}
               />
-              Masih bekerja di sini (Saat ini)
+              Masih bekerja / magang di sini (Saat ini)
             </label>
           </div>
 

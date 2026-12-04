@@ -6,13 +6,17 @@ export const SAMPLE_CV: CVData = {
     language: 'id',
     paperSize: 'a4',
     accentColor: '#1d4ed8',
+    fontFamily: 'default',
     fontScale: 'md',
     spacingScale: 'normal',
+    linkDisplayMode: 'url',
     sectionOrder: [
       'experience',
       'education',
+      'organizations',
       'skills',
       'projects',
+      'awards',
       'certifications',
     ],
   },
@@ -46,6 +50,7 @@ export const SAMPLE_CV: CVData = {
       ],
     },
   ],
+  organizations: [],
   educations: [
     {
       id: 'edu-1',
@@ -54,6 +59,7 @@ export const SAMPLE_CV: CVData = {
       fieldOfStudy: 'Ilmu Komputer',
       startDate: '2021-08',
       endDate: '2025-07',
+      isCurrent: false,
       gpa: '3.82 / 4.00',
       highlights: [
         'Asisten Dosen Pemrograman Web semester genap 2024.',
@@ -85,6 +91,7 @@ export const SAMPLE_CV: CVData = {
       ],
     },
   ],
+  awards: [],
   certifications: [
     {
       id: 'crt-1',

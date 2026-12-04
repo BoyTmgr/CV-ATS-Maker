@@ -1,24 +1,22 @@
 import { CVData } from '../types/cv';
 import { getCVLabels } from '../data/labels';
 import {
+  ContactLine,
   FONT_SCALE_CLASS,
+  RichText,
   SPACING_SCALE_CLASS,
   SectionHeading,
+  getArticleFontStyle,
   renderOrderedSections,
 } from './shared';
 
 export function Minimalist({ data }: { data: CVData }) {
   const { profile, meta } = data;
   const labels = getCVLabels(meta.language);
-  const contacts = [
-    profile.email,
-    profile.phone,
-    profile.location,
-    ...profile.links.map((l) => l.url || l.label),
-  ].filter(Boolean);
 
   return (
     <article
+      style={getArticleFontStyle(meta.fontFamily)}
       className={`font-sans text-slate-900 ${FONT_SCALE_CLASS[meta.fontScale]} ${SPACING_SCALE_CLASS[meta.spacingScale]}`}
     >
       <header className="flex items-start justify-between gap-4 pb-2">
@@ -29,9 +27,12 @@ export function Minimalist({ data }: { data: CVData }) {
           {profile.targetRole && (
             <p className="text-[1.05em] text-slate-500">{profile.targetRole}</p>
           )}
-          {contacts.length > 0 && (
-            <p className="mt-1 text-[0.9em] text-slate-500">{contacts.join('  ·  ')}</p>
-          )}
+          <ContactLine
+            profile={profile}
+            linkDisplayMode={meta.linkDisplayMode}
+            separator="  ·  "
+            className="mt-1 text-[0.9em] text-slate-500"
+          />
         </div>
         {profile.showPhoto && profile.photoDataUrl && (
           <img
@@ -49,7 +50,9 @@ export function Minimalist({ data }: { data: CVData }) {
             variant="minimalist"
             accentColor={meta.accentColor}
           />
-          <p className="text-slate-800">{profile.summary}</p>
+          <p className="text-slate-800">
+            <RichText text={profile.summary} />
+          </p>
         </section>
       )}
 
