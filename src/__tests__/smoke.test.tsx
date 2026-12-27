@@ -72,4 +72,67 @@ describe('CV ATS Maker full integration', () => {
       'https://linkedin.com/in/rakapratama'
     );
   });
+
+  it('loads SMK and SMA presets cleanly and renders high-school labels in live preview', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const user = userEvent.setup();
+    render(<App />);
+
+    const presetSelect = screen.getByLabelText(/Contoh CV/i);
+    await user.selectOptions(presetSelect, 'smk-job');
+
+    const previewRegion = screen.getByTestId('cv-preview-sheet');
+    expect(within(previewRegion).getByText('Bagas Prakoso')).toBeInTheDocument();
+    expect(within(previewRegion).getByText('Pengalaman Kerja, PKL & Magang')).toBeInTheDocument();
+    expect(within(previewRegion).getByText(/Nilai Rata-Rata: 91\.4 \/ 100/i)).toBeInTheDocument();
+    expect(within(previewRegion).queryByText(/\bIPK:/i)).not.toBeInTheDocument();
+
+    await user.selectOptions(presetSelect, 'sma-general');
+    expect(within(previewRegion).getByText('Aulia Ramadhani')).toBeInTheDocument();
+    expect(
+      within(previewRegion).getByText('Organisasi, Ekstrakurikuler & Kepanitiaan')
+    ).toBeInTheDocument();
+    expect(within(previewRegion).getByText(/Kelas XII \| Nilai Rata-Rata/i)).toBeInTheDocument();
+  });
+
+  it('only displays Warna Aksen control when Modern Clean template is active', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.queryByLabelText(/Warna Aksen/i)).not.toBeInTheDocument();
+
+    const templateSelect = screen.getByLabelText(/Template CV/i);
+    await user.selectOptions(templateSelect, 'modern-clean');
+    expect(screen.getByLabelText(/Warna Aksen/i)).toBeInTheDocument();
+
+    await user.selectOptions(templateSelect, 'minimalist');
+    expect(screen.queryByLabelText(/Warna Aksen/i)).not.toBeInTheDocument();
+  });
+
+  it('supports toggling ATS readiness checklist and collapsing all editor sections', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const checklistToggle = screen.getByRole('button', { name: /Kelengkapan Dasar ATS/i });
+    await user.click(checklistToggle);
+    expect(screen.getByText(/Ringkasan profil singkat/i)).toBeInTheDocument();
+
+    const collapseAllBtn = screen.getByRole('button', { name: /Tutup semua/i });
+    await user.click(collapseAllBtn);
+    expect(screen.getByRole('button', { name: /Buka semua/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /\+ Tambah Pengalaman/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Buka semua/i }));
+    expect(screen.getByRole('button', { name: /\+ Tambah Pengalaman/i })).toBeInTheDocument();
+  });
+
+  it('shows a clean empty-state guide in PreviewPane after resetting CV data', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /^Reset$/i }));
+    const previewRegion = screen.getByTestId('cv-preview-sheet');
+    expect(within(previewRegion).getByText(/Dokumen CV masih kosong/i)).toBeInTheDocument();
+  });
 });

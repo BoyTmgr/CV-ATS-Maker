@@ -1,12 +1,15 @@
-import { OrganizationItem } from '../../types/cv';
+import { CVAudienceMode, OrganizationItem } from '../../types/cv';
 import { moveItem } from '../../utils/reorder';
 
 interface Props {
   items: OrganizationItem[];
+  audienceMode: CVAudienceMode;
   onChange: (next: OrganizationItem[]) => void;
 }
 
-export function OrganizationsForm({ items, onChange }: Props) {
+export function OrganizationsForm({ items, audienceMode, onChange }: Props) {
+  const isHighSchool = audienceMode === 'high-school';
+
   const addItem = () => {
     onChange([
       ...items,
@@ -34,10 +37,13 @@ export function OrganizationsForm({ items, onChange }: Props) {
       {items.map((item, idx) => (
         <div key={item.id} className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Organisasi #{idx + 1}</span>
+            <span className="text-xs font-semibold text-slate-600">
+              {isHighSchool ? `Organisasi / Ekskul #${idx + 1}` : `Organisasi #${idx + 1}`}
+            </span>
             <div className="flex items-center gap-1.5 text-xs">
               <button
                 type="button"
+                aria-label={`Pindah organisasi ${idx + 1} ke atas`}
                 onClick={() => onChange(moveItem(items, idx, 'up'))}
                 disabled={idx === 0}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -46,6 +52,7 @@ export function OrganizationsForm({ items, onChange }: Props) {
               </button>
               <button
                 type="button"
+                aria-label={`Pindah organisasi ${idx + 1} ke bawah`}
                 onClick={() => onChange(moveItem(items, idx, 'down'))}
                 disabled={idx === items.length - 1}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -64,10 +71,16 @@ export function OrganizationsForm({ items, onChange }: Props) {
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <label className="block text-xs font-medium text-slate-700">
-              Organisasi / Kepanitiaan
+              {isHighSchool
+                ? 'Organisasi / Ekstrakurikuler / Kepanitiaan'
+                : 'Organisasi / Kepanitiaan'}
               <input
                 type="text"
-                placeholder="mis. BEM Fakultas / Himpunan / Panitia Acara"
+                placeholder={
+                  isHighSchool
+                    ? 'mis. OSIS / MPK / Pramuka / Paskibra / Panitia Pensi'
+                    : 'mis. BEM Fakultas / Himpunan / Panitia Acara'
+                }
                 value={item.organization}
                 onChange={(e) => updateItem(idx, { organization: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -77,7 +90,11 @@ export function OrganizationsForm({ items, onChange }: Props) {
               Jabatan / Divisi
               <input
                 type="text"
-                placeholder="mis. Staf Divisi Acara / Ketua Pelaksana"
+                placeholder={
+                  isHighSchool
+                    ? 'mis. Sekretaris OSIS / Koordinator Publikasi / Anggota'
+                    : 'mis. Staf Divisi Acara / Ketua Pelaksana'
+                }
                 value={item.role}
                 onChange={(e) => updateItem(idx, { role: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -103,7 +120,7 @@ export function OrganizationsForm({ items, onChange }: Props) {
               />
             </label>
             <label className="block text-xs font-medium text-slate-700">
-              Lokasi / Kampus
+              {isHighSchool ? 'Lokasi / Sekolah' : 'Lokasi / Kampus'}
               <input
                 type="text"
                 value={item.location}
@@ -125,6 +142,11 @@ export function OrganizationsForm({ items, onChange }: Props) {
             Poin Kontribusi & Dampak (1 baris = 1 bullet)
             <textarea
               rows={3}
+              placeholder={
+                isHighSchool
+                  ? 'mis. Menyusun rundown dan mengoordinasikan 12 panitia acara pentas seni sekolah.'
+                  : ''
+              }
               value={item.highlights.join('\n')}
               onChange={(e) => updateItem(idx, { highlights: e.target.value.split('\n') })}
               className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -138,7 +160,9 @@ export function OrganizationsForm({ items, onChange }: Props) {
         onClick={addItem}
         className="w-full rounded border border-dashed border-blue-400 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50"
       >
-        + Tambah Organisasi / Kepanitiaan
+        {isHighSchool
+          ? '+ Tambah Organisasi / Ekstrakurikuler'
+          : '+ Tambah Organisasi / Kepanitiaan'}
       </button>
     </div>
   );

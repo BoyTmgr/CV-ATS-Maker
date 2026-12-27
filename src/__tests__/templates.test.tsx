@@ -191,4 +191,90 @@ describe('CV Templates', () => {
     );
     expect(screen.queryByRole('link', { name: 'Bad' })).not.toBeInTheDocument();
   });
+
+  it('renders high-school SMK and SMA presets with average score, subjects, PKL, and extracurricular labels in ID and EN', () => {
+    const smkData = getSamplePreset('smk-job');
+    const { rerender } = render(<TemplateRenderer data={smkData} />);
+
+    expect(screen.getByText('Pengalaman Kerja, PKL & Magang')).toBeInTheDocument();
+    expect(screen.getByText('Organisasi, Ekstrakurikuler & Kepanitiaan')).toBeInTheDocument();
+    expect(screen.getByText('Sertifikasi & Pelatihan')).toBeInTheDocument();
+    expect(screen.getByText(/Nilai Rata-Rata:\s*91\.4 \/ 100/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mata Pelajaran \/ Kompetensi Relevan:/i)).toBeInTheDocument();
+    expect(screen.queryByText(/\bIPK:/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Mata Kuliah Relevan:/i)).not.toBeInTheDocument();
+
+    const smkEn: CVData = {
+      ...smkData,
+      meta: { ...smkData.meta, language: 'en' },
+    };
+    rerender(<TemplateRenderer data={smkEn} />);
+    expect(screen.getByText('Work, Internship & Practical Experience')).toBeInTheDocument();
+    expect(screen.getByText('Organizations & Extracurricular Activities')).toBeInTheDocument();
+    expect(screen.getByText('Certifications & Training')).toBeInTheDocument();
+    expect(screen.getByText(/Average Score:\s*91\.4 \/ 100/i)).toBeInTheDocument();
+    expect(screen.getByText(/Relevant Subjects & Competencies:/i)).toBeInTheDocument();
+
+    const smaData = getSamplePreset('sma-general');
+    rerender(<TemplateRenderer data={smaData} />);
+    expect(screen.getByText(/Kelas XII \| Nilai Rata-Rata:\s*92\.8 \/ 100/i)).toBeInTheDocument();
+    expect(screen.getByText(/Perkiraan Mei 2027/i)).toBeInTheDocument();
+  });
+
+  it('supports mixed college GPA and high-school average score inside one CV without conflict', () => {
+    const data: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      meta: { ...SAMPLE_CV.meta, audienceMode: 'university', language: 'id' },
+      educations: [
+        {
+          id: 'edu-uni',
+          institution: 'Telkom University Surabaya',
+          degree: 'S1',
+          fieldOfStudy: 'Sains Data',
+          startDate: '2024-08',
+          endDate: '2028-07',
+          isCurrent: true,
+          semester: 'Semester 5',
+          gpa: '3.90 / 4.00',
+          scoreType: 'gpa',
+          relevantCoursework: 'Statistika, Basis Data',
+          highlights: [],
+        },
+        {
+          id: 'edu-sma',
+          institution: 'SMA Negeri 1 Parlilitan',
+          degree: 'SMA',
+          fieldOfStudy: 'MIPA',
+          startDate: '2021-07',
+          endDate: '2024-05',
+          isCurrent: false,
+          gpa: '91.0 / 100',
+          scoreType: 'average',
+          relevantCoursework: 'Matematika, Fisika',
+          highlights: [],
+        },
+      ],
+    };
+
+    render(<TemplateRenderer data={data} />);
+    expect(screen.getByText(/Semester 5 \| IPK: 3\.90 \/ 4\.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nilai Rata-Rata: 91\.0 \/ 100/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mata Kuliah Relevan:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mata Pelajaran \/ Kompetensi Relevan:/i)).toBeInTheDocument();
+  });
+
+  it('skips blank draft entries so empty skill groups or empty items do not render stray colons', () => {
+    const data: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      skillGroups: [
+        { id: 'blank-skl', category: '', items: [] },
+        { id: 'only-space', category: '   ', items: ['  '] },
+      ],
+      awards: [{ id: 'blank-awd', title: '', issuer: '', year: '', description: '' }],
+    };
+
+    render(<TemplateRenderer data={data} />);
+    expect(screen.queryByText('Keahlian')).not.toBeInTheDocument();
+    expect(screen.queryByText('Prestasi & Penghargaan')).not.toBeInTheDocument();
+  });
 });

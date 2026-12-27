@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CVData, CVMeta, PersonalProfile, SectionKey } from '../types/cv';
+import { CVAudienceMode, CVData, CVMeta, PersonalProfile, SectionKey } from '../types/cv';
 import { DEFAULT_CV } from '../data/defaultCV';
 import { SAMPLE_CV } from '../data/sampleCV';
 import { SamplePresetId, getSamplePreset } from '../data/samplePresets';
@@ -8,8 +8,17 @@ import { moveItem } from '../utils/reorder';
 
 export const STORAGE_KEY = 'cv_ats_maker_draft_v1';
 
-export const SECTION_ORDER_PRESETS: Record<'student' | 'professional', SectionKey[]> = {
-  student: [
+export const SECTION_ORDER_PRESETS: Record<CVAudienceMode, SectionKey[]> = {
+  'high-school': [
+    'education',
+    'experience',
+    'organizations',
+    'skills',
+    'awards',
+    'projects',
+    'certifications',
+  ],
+  university: [
     'education',
     'organizations',
     'projects',
@@ -80,14 +89,19 @@ export function useCVState() {
     }));
   };
 
-  const applySectionPreset = (mode: 'student' | 'professional') => {
+  const applyAudienceMode = (mode: CVAudienceMode) => {
     setCV((prev) => ({
       ...prev,
       meta: {
         ...prev.meta,
+        audienceMode: mode,
         sectionOrder: [...SECTION_ORDER_PRESETS[mode]],
       },
     }));
+  };
+
+  const applySectionPreset = (mode: CVAudienceMode | 'student') => {
+    applyAudienceMode(mode === 'student' ? 'university' : mode);
   };
 
   const replaceCV = (next: CVData) => setCV(structuredClone(next));
@@ -103,6 +117,7 @@ export function useCVState() {
     updateMeta,
     updateProfile,
     moveSection,
+    applyAudienceMode,
     applySectionPreset,
     replaceCV,
     resetToEmpty,

@@ -1,12 +1,57 @@
-import { SkillGroup } from '../../types/cv';
+import { useEffect, useState } from 'react';
+import { CVAudienceMode, SkillGroup } from '../../types/cv';
 import { moveItem } from '../../utils/reorder';
 
 interface Props {
   items: SkillGroup[];
+  audienceMode: CVAudienceMode;
   onChange: (next: SkillGroup[]) => void;
 }
 
-export function SkillsForm({ items, onChange }: Props) {
+function parseSkillList(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function SkillItemsInput({
+  items,
+  placeholder,
+  onChange,
+}: {
+  items: string[];
+  placeholder: string;
+  onChange: (nextItems: string[]) => void;
+}) {
+  const [rawText, setRawText] = useState(() => items.join(', '));
+
+  useEffect(() => {
+    const localParsed = parseSkillList(rawText).join('|');
+    const propNormalized = items.map((s) => s.trim()).filter(Boolean).join('|');
+    if (localParsed !== propNormalized) {
+      setRawText(items.join(', '));
+    }
+  }, [items, rawText]);
+
+  return (
+    <input
+      type="text"
+      placeholder={placeholder}
+      value={rawText}
+      onChange={(e) => {
+        const nextRaw = e.target.value;
+        setRawText(nextRaw);
+        onChange(parseSkillList(nextRaw));
+      }}
+      className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
+    />
+  );
+}
+
+export function SkillsForm({ items, audienceMode, onChange }: Props) {
+  const isHighSchool = audienceMode === 'high-school';
+
   const addGroup = () => {
     onChange([...items, { id: crypto.randomUUID(), category: '', items: [] }]);
   };
@@ -26,6 +71,7 @@ export function SkillsForm({ items, onChange }: Props) {
             <div className="flex items-center gap-1.5 text-xs">
               <button
                 type="button"
+                aria-label={`Pindah keahlian ${idx + 1} ke atas`}
                 onClick={() => onChange(moveItem(items, idx, 'up'))}
                 disabled={idx === 0}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -34,6 +80,7 @@ export function SkillsForm({ items, onChange }: Props) {
               </button>
               <button
                 type="button"
+                aria-label={`Pindah keahlian ${idx + 1} ke bawah`}
                 onClick={() => onChange(moveItem(items, idx, 'down'))}
                 disabled={idx === items.length - 1}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -51,9 +98,12 @@ export function SkillsForm({ items, onChange }: Props) {
           </div>
 
           <label className="block text-xs font-medium text-slate-700">
-            Kategori (mis. Technical Skills, Tools, Languages)
+            {isHighSchool
+              ? 'Kategori (mis. Keahlian Teknis, Komputer & Digital, Soft Skills, Bahasa)'
+              : 'Kategori (mis. Technical Skills, Tools, Languages)'}
             <input
               type="text"
+              placeholder={isHighSchool ? 'mis. Komputer & Digital' : 'mis. Technical Skills'}
               value={grp.category}
               onChange={(e) => updateGroup(idx, { category: e.target.value })}
               className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -61,15 +111,14 @@ export function SkillsForm({ items, onChange }: Props) {
           </label>
           <label className="block text-xs font-medium text-slate-700">
             Daftar Keahlian (pisahkan dengan koma)
-            <input
-              type="text"
-              value={grp.items.join(', ')}
-              onChange={(e) =>
-                updateGroup(idx, {
-                  items: e.target.value.split(',').map((s) => s.trim()),
-                })
+            <SkillItemsInput
+              items={grp.items}
+              placeholder={
+                isHighSchool
+                  ? 'mis. Microsoft Word, Microsoft Excel, Canva, Bahasa Inggris Dasar'
+                  : 'mis. TypeScript, React, SQL, Git'
               }
-              className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
+              onChange={(nextItems) => updateGroup(idx, { items: nextItems })}
             />
           </label>
         </div>

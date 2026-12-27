@@ -1,5 +1,7 @@
 export type TemplateId = 'classic-ats' | 'modern-clean' | 'minimalist';
 export type CVLanguage = 'id' | 'en';
+export type CVAudienceMode = 'high-school' | 'university' | 'professional';
+export type EducationScoreType = 'gpa' | 'average';
 export type PaperSize = 'a4' | 'letter';
 export type LinkDisplayMode = 'url' | 'label';
 export type FontFamily =
@@ -71,6 +73,7 @@ export interface EducationItem {
   isCurrent?: boolean;
   semester?: string;
   gpa?: string;
+  scoreType?: EducationScoreType;
   relevantCoursework?: string;
   highlights: string[];
 }
@@ -121,6 +124,7 @@ export interface CertificationItem {
 export interface CVMeta {
   templateId: TemplateId;
   language: CVLanguage;
+  audienceMode: CVAudienceMode;
   paperSize: PaperSize;
   accentColor: string;
   fontFamily: FontFamily;

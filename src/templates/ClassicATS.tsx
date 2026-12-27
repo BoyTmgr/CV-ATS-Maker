@@ -12,7 +12,7 @@ import {
 
 export function ClassicATS({ data }: { data: CVData }) {
   const { profile, meta } = data;
-  const labels = getCVLabels(meta.language);
+  const labels = getCVLabels(meta.language, meta.audienceMode);
 
   return (
     <article

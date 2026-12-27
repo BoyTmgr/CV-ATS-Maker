@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { EditorPanel } from '../components/editor/EditorPanel';
 import { SAMPLE_CV } from '../data/sampleCV';
 import { SECTION_ORDER_PRESETS } from '../hooks/useCVState';
-import { CVData } from '../types/cv';
+import { CVAudienceMode, CVData } from '../types/cv';
 import { moveItem } from '../utils/reorder';
 
-function Harness() {
-  const [cv, setCV] = useState<CVData>(() => structuredClone(SAMPLE_CV));
+function Harness({ initial }: { initial?: CVData }) {
+  const [cv, setCV] = useState<CVData>(() => structuredClone(initial ?? SAMPLE_CV));
   return (
     <EditorPanel
       cv={cv}
@@ -22,11 +22,12 @@ function Harness() {
           },
         }))
       }
-      onApplySectionPreset={(mode) =>
+      onApplyAudienceMode={(mode: CVAudienceMode) =>
         setCV((prev) => ({
           ...prev,
           meta: {
             ...prev.meta,
+            audienceMode: mode,
             sectionOrder: [...SECTION_ORDER_PRESETS[mode]],
           },
         }))
@@ -50,7 +51,7 @@ describe('EditorPanel', () => {
     expect(screen.getAllByLabelText(/Perusahaan \/ Instansi/i)).toHaveLength(2);
   });
 
-  it('supports adding organizations and awards, active student education toggle, and student section preset', async () => {
+  it('supports adding organizations and awards, active student education toggle, and university profile mode', async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
@@ -70,10 +71,64 @@ describe('EditorPanel', () => {
     await user.click(activeEduCheckbox);
     expect(screen.getByLabelText(/Perkiraan Lulus/i)).toBeInTheDocument();
 
-    const studentPresetBtn = screen.getByRole('button', { name: /Prioritas Mahasiswa/i });
-    await user.click(studentPresetBtn);
+    const uniModeBtn = screen.getByRole('button', { name: /^Mahasiswa$/i });
+    await user.click(uniModeBtn);
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    // headings[0] is Profil Pribadi, headings[1] should now be Pendidikan
     expect(headings[1]).toBe('Pendidikan');
+  });
+
+  it('switches to SMA / SMK audience mode with high-school labels, scoreType selector, and smooth skills comma typing', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    const hsModeBtn = screen.getByRole('button', { name: /SMA \/ SMK/i });
+    await user.click(hsModeBtn);
+
+    expect(screen.getByLabelText(/Nama Sekolah \(SMA \/ SMK \/ MA\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Masih bersekolah di sini \(Siswa Aktif\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Kelas \/ Status/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Mata Pelajaran \/ Kompetensi Relevan/i)).toBeInTheDocument();
+
+    const scoreTypeSelect = screen.getByLabelText(/Jenis Nilai/i);
+    await user.selectOptions(scoreTypeSelect, 'average');
+    expect(scoreTypeSelect).toHaveValue('average');
+
+    // Verify typing commas and spaces in SkillsForm does not eat trailing punctuation
+    const skillInputs = screen.getAllByLabelText(/Daftar Keahlian/i);
+    await user.clear(skillInputs[0]);
+    await user.type(skillInputs[0], 'Excel, Word, ');
+    expect(skillInputs[0]).toHaveValue('Excel, Word, ');
+  });
+
+  it('allows removing an uploaded profile photo cleanly', async () => {
+    const user = userEvent.setup();
+    const withPhoto: CVData = {
+      ...structuredClone(SAMPLE_CV),
+      profile: {
+        ...SAMPLE_CV.profile,
+        photoDataUrl: 'data:image/jpeg;base64,fake',
+        showPhoto: true,
+      },
+    };
+    render(<Harness initial={withPhoto} />);
+
+    const removePhotoBtn = screen.getByRole('button', { name: /Hapus Foto/i });
+    await user.click(removePhotoBtn);
+    expect(screen.queryByRole('button', { name: /Hapus Foto/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Tampilkan Foto/i)).not.toBeInTheDocument();
+  });
+
+  it('auto-switches a newly added education entry to average score when typing SMA or SMK degree in university mode', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    await user.click(screen.getByRole('button', { name: /^Mahasiswa$/i }));
+    await user.click(screen.getByRole('button', { name: /\+ Tambah Pendidikan/i }));
+
+    const degreeInputs = screen.getAllByLabelText(/Jenjang/i);
+    await user.type(degreeInputs[1], 'SMK');
+
+    const scoreTypeSelects = screen.getAllByLabelText(/Jenis Nilai/i);
+    expect(scoreTypeSelects[1]).toHaveValue('average');
   });
 });

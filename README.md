@@ -2,7 +2,7 @@
 
 # CV ATS Maker
 
-**A privacy-first, real-time ATS-friendly CV & Resume Builder built for active university students, fresh graduates, and job seekers.**
+**A privacy-first, real-time ATS-friendly CV & Resume Builder built for high school/vocational (SMA/SMK) students, university students, fresh graduates, and job seekers.**
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb?style=for-the-badge&logo=github&logoColor=white)](https://boytmgr.github.io/CV-ATS-Maker/)
 [![Deploy to GitHub Pages](https://github.com/BoyTmgr/CV-ATS-Maker/actions/workflows/deploy.yml/badge.svg)](https://github.com/BoyTmgr/CV-ATS-Maker/actions/workflows/deploy.yml)
@@ -36,11 +36,11 @@ Most free online resume builders fall into two traps: either they force users to
 - **Minimalist:** Clean, whitespace-focused layout with refined typography and optional circular photo.
 - **Automatic Empty-Section Hiding:** Any unpopulated section (e.g., *Work Experience* for students applying to campus committees) is omitted cleanly from both live preview and PDF output.
 
-### Active Student & Graduate Support
-- **Active Student Education Fields:** Toggle *Currently studying* (`Masih berkuliah di sini`) with optional *Expected Graduation* (`Perkiraan` / `Expected`) or *Present* (`Saat ini`), current semester/status, GPA, and **Relevant Coursework**.
-- **Dedicated Student Sections:** Includes **Organizations & Committees** (`Organisasi & Kepanitiaan`) and **Honors & Awards** (`Prestasi & Penghargaan`) in addition to Work/Internships, Education, Skills, Projects, and Certifications.
-- **3 Curated Sample Presets:** Switch between **Mahasiswa — Daftar Magang** (Internship), **Mahasiswa — Organisasi / Kepanitiaan** (Campus Org), and **Fresh Graduate / Pencari Kerja** directly from the toolbar.
-- **1-Click Section Priority & Reordering:** Instant **Prioritas Mahasiswa** (Education first) vs **Prioritas Kerja** (Experience first) segmented toggle, plus per-section and per-item `↑`/`↓` reordering.
+### High School (SMA/SMK), University Student & Graduate Support
+- **3 Audience Profile Modes (`SMA / SMK`, `Mahasiswa`, `Profesional`):** Switching modes adapts section headings (e.g., *Pengalaman Kerja, PKL & Magang*, *Organisasi, Ekstrakurikuler & Kepanitiaan*, *Sertifikasi & Pelatihan*), contextual form placeholders, and recommended section order without erasing user input.
+- **Smart Per-Item Education Formatting:** Supports both **Nilai Rata-Rata / Average Score** (scale 100 for SMA/SMK/MA) and **IPK / GPA** (scale 4.00 for university), plus **Mata Pelajaran / Kompetensi Relevan** vs **Mata Kuliah Relevan**, active student/pupil status, expected graduation, and class/semester details.
+- **5 Curated Sample Presets:** Includes **Lulusan SMK - Melamar Kerja / PKL**, **Siswa / Lulusan SMA - Beasiswa, OSIS & Part-time**, **Mahasiswa - Daftar Magang**, **Mahasiswa - Organisasi / Kepanitiaan**, and **Fresh Graduate / Pencari Kerja**.
+- **ATS Readiness Checklist & Collapsible Editor:** Live checklist tracking essential ATS items plus collapsible section accordions with item badges and `↑`/`↓` reordering.
 
 ### Typography, Language & Layout Controls
 - **8 Curated ATS-Safe Fonts:** *Template Default*, *Inter*, *Roboto*, *Arial*, *Calibri*, *Georgia*, *Times New Roman*, and *Merriweather* (with Google Fonts preloaded for web consistency).
@@ -72,7 +72,7 @@ flowchart LR
 ```
 
 ### Engineering Highlights
-- **Test-Driven Development (TDD):** Built test-first with **6 Vitest test suites (31 unit & integration tests)** covering data schemas, bilingual formatting, URL sanitization, `useCVState` debounce timers, template rendering, editor interactions, and full end-to-end app integration.
+- **Test-Driven Development (TDD):** Built test-first with **6 Vitest test suites (44 unit & integration tests)** covering data schemas, high-school/university smart formatting, bilingual labels, URL sanitization, `useCVState` debounce timers, template rendering, editor interactions, and full end-to-end app integration.
 - **Schema Normalization:** `parseCVJson` gracefully upgrades legacy `localStorage` drafts and `.json` exports missing newer fields (`fontFamily`, `linkDisplayMode`, `organizations`, `awards`, or updated `sectionOrder` keys).
 - **Consistent Two-Tier Studio UI:** Clean separation between primary document/export actions and grouped formatting controls, paired with responsive desktop split-screen and mobile tab switching.
 
@@ -158,7 +158,7 @@ npm run dev
 ### Testing & Production Build
 
 ```bash
-# Run all 6 Vitest suites (31 tests)
+# Run all 6 Vitest suites (44 tests)
 npm test
 
 # Type-check with TypeScript and build production bundle

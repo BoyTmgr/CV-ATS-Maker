@@ -1,8 +1,14 @@
+import { vi } from 'vitest';
 import { moveItem } from '../utils/reorder';
 import { formatEducationPeriod, formatPeriod } from '../utils/formatDate';
 import { parseCVJson, serializeCVJson } from '../utils/jsonIO';
-import { buildPrintFilename } from '../utils/printPDF';
+import { buildPrintFilename, triggerPrintPDF } from '../utils/printPDF';
 import { normalizeEmailHref, normalizeHref, parseInlineLinks } from '../utils/links';
+import {
+  isHighSchoolDegree,
+  isHighSchoolEducationItem,
+  resolveEducationScoreType,
+} from '../utils/education';
 import { SAMPLE_CV } from '../data/sampleCV';
 
 describe('Core Utilities', () => {
@@ -119,10 +125,70 @@ describe('Core Utilities', () => {
     ]);
   });
 
-  it('builds sanitized PDF document titles', () => {
+  it('builds sanitized PDF document titles and applies dynamic print page size', () => {
     expect(buildPrintFilename('Raka Pratama', 'Frontend Engineer')).toBe(
       'CV_Raka_Pratama_Frontend_Engineer'
     );
     expect(buildPrintFilename('', '')).toBe('CV_ATS_Maker');
+
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
+    triggerPrintPDF('Raka Pratama', 'Engineer', 'letter');
+    const styleEl = document.getElementById('cv-print-page-size');
+    expect(styleEl?.textContent).toContain('size: letter');
+    expect(printSpy).toHaveBeenCalledTimes(1);
+
+    triggerPrintPDF('Raka Pratama', 'Engineer', 'a4');
+    expect(document.getElementById('cv-print-page-size')?.textContent).toContain('size: A4');
+    printSpy.mockRestore();
+  });
+
+  it('detects high-school education levels and resolves score types smartly', () => {
+    expect(isHighSchoolDegree('SMA')).toBe(true);
+    expect(isHighSchoolDegree('SMK Negeri')).toBe(true);
+    expect(isHighSchoolDegree('MA')).toBe(true);
+    expect(isHighSchoolDegree('High School Diploma')).toBe(true);
+    expect(isHighSchoolDegree('S1')).toBe(false);
+    expect(isHighSchoolDegree('D3')).toBe(false);
+
+    expect(resolveEducationScoreType({ degree: 'SMK' }, 'university')).toBe('average');
+    expect(resolveEducationScoreType({ degree: 'S1' }, 'high-school')).toBe('gpa');
+    expect(resolveEducationScoreType({ degree: '' }, 'high-school')).toBe('average');
+    expect(resolveEducationScoreType({ degree: 'SMA', scoreType: 'gpa' }, 'high-school')).toBe(
+      'gpa'
+    );
+    expect(isHighSchoolEducationItem({ degree: 'SMA' }, 'university')).toBe(true);
+    expect(isHighSchoolEducationItem({ degree: 'S1', scoreType: 'average' }, 'university')).toBe(
+      true
+    );
+    expect(isHighSchoolEducationItem({ degree: 'S1' }, 'university')).toBe(false);
+  });
+
+  it('sanitizes invalid meta enums, missing profile links, and defaults audienceMode in parseCVJson', () => {
+    const dirty = structuredClone(SAMPLE_CV) as unknown as Record<string, unknown> & {
+      meta: Record<string, unknown>;
+      profile: Record<string, unknown>;
+      educations: Array<Record<string, unknown>>;
+    };
+    delete dirty.meta.audienceMode;
+    dirty.meta.templateId = 'non-existent-template';
+    dirty.meta.language = 'fr';
+    dirty.meta.paperSize = 'folio';
+    dirty.meta.fontScale = 'xxl';
+    dirty.meta.spacingScale = 'huge';
+    dirty.profile.links = 'broken';
+    dirty.educations[0].scoreType = 'invalid';
+
+    const parsed = parseCVJson(JSON.stringify(dirty));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.data.meta.audienceMode).toBe('university');
+      expect(parsed.data.meta.templateId).toBe('classic-ats');
+      expect(parsed.data.meta.language).toBe('id');
+      expect(parsed.data.meta.paperSize).toBe('a4');
+      expect(parsed.data.meta.fontScale).toBe('md');
+      expect(parsed.data.meta.spacingScale).toBe('normal');
+      expect(parsed.data.profile.links).toEqual([]);
+      expect(parsed.data.educations[0].scoreType).toBeUndefined();
+    }
   });
 });

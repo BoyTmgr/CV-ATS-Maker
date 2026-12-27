@@ -1,12 +1,15 @@
-import { ProjectItem } from '../../types/cv';
+import { CVAudienceMode, ProjectItem } from '../../types/cv';
 import { moveItem } from '../../utils/reorder';
 
 interface Props {
   items: ProjectItem[];
+  audienceMode: CVAudienceMode;
   onChange: (next: ProjectItem[]) => void;
 }
 
-export function ProjectsForm({ items, onChange }: Props) {
+export function ProjectsForm({ items, audienceMode, onChange }: Props) {
+  const isHighSchool = audienceMode === 'high-school';
+
   const addItem = () => {
     onChange([
       ...items,
@@ -37,6 +40,7 @@ export function ProjectsForm({ items, onChange }: Props) {
             <div className="flex items-center gap-1.5 text-xs">
               <button
                 type="button"
+                aria-label={`Pindah proyek ${idx + 1} ke atas`}
                 onClick={() => onChange(moveItem(items, idx, 'up'))}
                 disabled={idx === 0}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -45,6 +49,7 @@ export function ProjectsForm({ items, onChange }: Props) {
               </button>
               <button
                 type="button"
+                aria-label={`Pindah proyek ${idx + 1} ke bawah`}
                 onClick={() => onChange(moveItem(items, idx, 'down'))}
                 disabled={idx === items.length - 1}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -63,9 +68,14 @@ export function ProjectsForm({ items, onChange }: Props) {
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <label className="block text-xs font-medium text-slate-700">
-              Nama Proyek
+              {isHighSchool ? 'Nama Proyek / Karya Sekolah / UKK' : 'Nama Proyek'}
               <input
                 type="text"
+                placeholder={
+                  isHighSchool
+                    ? 'mis. Proyek UKK Hotspot Sekolah / Karya Ilmiah Remaja'
+                    : 'mis. Portal Akademik Mahasiswa'
+                }
                 value={prj.name}
                 onChange={(e) => updateItem(idx, { name: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -75,6 +85,7 @@ export function ProjectsForm({ items, onChange }: Props) {
               Peran
               <input
                 type="text"
+                placeholder={isHighSchool ? 'mis. Ketua Tim / Pelaksana' : 'mis. Frontend Developer'}
                 value={prj.role}
                 onChange={(e) => updateItem(idx, { role: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -84,6 +95,7 @@ export function ProjectsForm({ items, onChange }: Props) {
               Tahun
               <input
                 type="text"
+                placeholder="mis. 2026"
                 value={prj.year}
                 onChange={(e) => updateItem(idx, { year: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -93,6 +105,7 @@ export function ProjectsForm({ items, onChange }: Props) {
               Tautan / Repo (Opsional)
               <input
                 type="text"
+                placeholder="mis. github.com/username/proyek"
                 value={prj.url || ''}
                 onChange={(e) => updateItem(idx, { url: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"

@@ -4,6 +4,7 @@ export const SAMPLE_CV: CVData = {
   meta: {
     templateId: 'classic-ats',
     language: 'id',
+    audienceMode: 'professional',
     paperSize: 'a4',
     accentColor: '#1d4ed8',
     fontFamily: 'default',

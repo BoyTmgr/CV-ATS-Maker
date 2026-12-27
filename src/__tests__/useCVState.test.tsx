@@ -46,4 +46,19 @@ describe('useCVState hook', () => {
     });
     expect(result.current.cv.profile.fullName).toBe(SAMPLE_CV.profile.fullName);
   });
+
+  it('switches audienceMode and applies recommended section ordering without erasing user data', () => {
+    const { result } = renderHook(() => useCVState());
+    const initialName = result.current.cv.profile.fullName;
+
+    act(() => {
+      result.current.applyAudienceMode('high-school');
+    });
+
+    expect(result.current.cv.meta.audienceMode).toBe('high-school');
+    expect(result.current.cv.meta.sectionOrder[0]).toBe('education');
+    expect(result.current.cv.meta.sectionOrder[1]).toBe('experience');
+    expect(result.current.cv.meta.sectionOrder[2]).toBe('organizations');
+    expect(result.current.cv.profile.fullName).toBe(initialName);
+  });
 });

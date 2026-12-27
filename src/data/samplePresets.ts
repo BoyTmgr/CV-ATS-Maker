@@ -1,18 +1,350 @@
 import { CVData } from '../types/cv';
 import { SAMPLE_CV } from './sampleCV';
 
-export type SamplePresetId = 'student-intern' | 'student-org' | 'fresh-grad';
+export type SamplePresetId =
+  | 'smk-job'
+  | 'sma-general'
+  | 'student-intern'
+  | 'student-org'
+  | 'fresh-grad';
+
+export type SamplePresetGroup = 'high-school' | 'higher-ed';
 
 export interface SamplePresetOption {
   id: SamplePresetId;
+  group: SamplePresetGroup;
   label: string;
   data: CVData;
 }
+
+const SMK_JOB_CV: CVData = {
+  meta: {
+    templateId: 'classic-ats',
+    language: 'id',
+    audienceMode: 'high-school',
+    paperSize: 'a4',
+    accentColor: '#1d4ed8',
+    fontFamily: 'default',
+    fontScale: 'md',
+    spacingScale: 'normal',
+    linkDisplayMode: 'url',
+    sectionOrder: [
+      'education',
+      'experience',
+      'skills',
+      'certifications',
+      'projects',
+      'organizations',
+      'awards',
+    ],
+  },
+  profile: {
+    fullName: 'Bagas Prakoso',
+    targetRole: 'Lulusan SMK Teknik Komputer & Jaringan - Teknisi IT / Staff Operasional',
+    summary:
+      'Lulusan SMK jurusan Teknik Komputer dan Jaringan dengan nilai rata-rata ijazah 91.4/100 dan pengalaman Praktik Kerja Lapangan (PKL) selama 6 bulan di bidang instalasi serta pemeliharaan jaringan. Terbiasa menangani troubleshooting perangkat keras, konfigurasi MikroTik, dan administrasi data dengan teliti.',
+    email: 'bagas.prakoso@example.com',
+    phone: '+62 857-3344-8899',
+    location: 'Surabaya, Indonesia',
+    links: [
+      { id: 'lnk-smk-1', label: 'LinkedIn', url: 'linkedin.com/in/bagasprakoso' },
+      { id: 'lnk-smk-2', label: 'Portofolio', url: 'github.com/bagasprakoso' },
+    ],
+    photoDataUrl: undefined,
+    showPhoto: false,
+  },
+  educations: [
+    {
+      id: 'edu-smk-1',
+      institution: 'SMK Negeri 2 Surabaya',
+      degree: 'SMK',
+      fieldOfStudy: 'Teknik Komputer dan Jaringan (TKJ)',
+      startDate: '2023-07',
+      endDate: '2026-05',
+      isCurrent: false,
+      semester: 'Lulusan 2026',
+      gpa: '91.4 / 100',
+      scoreType: 'average',
+      relevantCoursework:
+        'Administrasi Infrastruktur Jaringan, Sistem Operasi, Troubleshooting PC, Dasar Pemrograman Web',
+      highlights: [
+        'Lulus Uji Kompetensi Keahlian (UKK) dengan predikat Sangat Kompeten (95/100).',
+      ],
+    },
+  ],
+  experiences: [
+    {
+      id: 'exp-smk-1',
+      company: 'PT Solusi Jaringan Nusantara (PKL / Prakerin)',
+      role: 'Peserta PKL Teknisi Jaringan & IT Support',
+      location: 'Surabaya',
+      startDate: '2025-07',
+      endDate: '2025-12',
+      isCurrent: false,
+      highlights: [
+        'Membantu instalasi kabel LAN, crimping RJ45, dan konfigurasi router MikroTik pada 18 lokasi klien perkantoran.',
+        'Melakukan perawatan rutin dan instalasi ulang sistem operasi pada 30+ komputer kerja sehingga menurunkan gangguan harian.',
+        'Mencatat log perbaikan harian dan inventaris perangkat menggunakan Microsoft Excel.',
+      ],
+    },
+    {
+      id: 'exp-smk-2',
+      company: 'Klinik Servis Komputer Mandiri',
+      role: 'Teknisi Paruh Waktu (Part-time)',
+      location: 'Surabaya',
+      startDate: '2026-01',
+      endDate: '',
+      isCurrent: true,
+      highlights: [
+        'Melayani pengecekan kerusakan hardware/software laptop pelanggan dan penggantian RAM serta SSD rata-rata 5 unit per minggu.',
+      ],
+    },
+  ],
+  organizations: [
+    {
+      id: 'org-smk-1',
+      organization: 'Ekstrakurikuler IT Club SMKN 2 Surabaya',
+      role: 'Koordinator Divisi Jaringan',
+      location: 'Surabaya',
+      startDate: '2024-08',
+      endDate: '2025-06',
+      isCurrent: false,
+      highlights: [
+        'Membimbing 25 siswa kelas X dalam praktik simulasi topologi jaringan menggunakan Cisco Packet Tracer.',
+      ],
+    },
+  ],
+  projects: [
+    {
+      id: 'prj-smk-1',
+      name: 'Rancang Bangun Hotspot & Manajemen Bandwidth Sekolah (Proyek UKK)',
+      role: 'Pelaksana Utama',
+      year: '2026',
+      url: '',
+      description:
+        'Implementasi jaringan hotspot terpisah untuk ruang guru dan laboratorium siswa berbasis MikroTik.',
+      highlights: [
+        'Menerapkan pembagian bandwidth dan firewall dasar untuk memblokir situs tidak relevan di 40 komputer lab.',
+      ],
+    },
+  ],
+  awards: [
+    {
+      id: 'awd-smk-1',
+      title: 'Juara 2 Lomba Kompetensi Siswa (LKS) SMK Bidang IT Network Systems Administration Tingkat Kota',
+      issuer: 'Dinas Pendidikan Kota Surabaya',
+      year: '2025',
+      description: 'Menyelesaikan konfigurasi server Linux dan routing antar-jaringan dalam batas waktu 4 jam.',
+    },
+  ],
+  skillGroups: [
+    {
+      id: 'skl-smk-1',
+      category: 'Keahlian Teknis',
+      items: [
+        'Konfigurasi MikroTik',
+        'Instalasi LAN & Wi-Fi',
+        'Troubleshooting PC/Laptop',
+        'Windows & Linux Dasar',
+        'Microsoft Office (Excel, Word)',
+      ],
+    },
+    {
+      id: 'skl-smk-2',
+      category: 'Soft Skills',
+      items: ['Disiplin & Tepat Waktu', 'Komunikasi Pelanggan', 'Kerja Sama Tim', 'Cepat Belajar'],
+    },
+    {
+      id: 'skl-smk-3',
+      category: 'Bahasa',
+      items: ['Bahasa Indonesia (Aktif)', 'Bahasa Inggris (Dasar - Menengah)'],
+    },
+  ],
+  certifications: [
+    {
+      id: 'crt-smk-1',
+      name: 'Sertifikat Kompetensi BNSP / LSP P1 - Teknisi Jaringan Komputer',
+      issuer: 'Badan Nasional Sertifikasi Profesi (BNSP)',
+      year: '2026',
+      credentialUrl: '',
+    },
+    {
+      id: 'crt-smk-2',
+      name: 'Pelatihan Dasar Cisco Networking Essentials',
+      issuer: 'Cisco Networking Academy',
+      year: '2025',
+      credentialUrl: '',
+    },
+  ],
+};
+
+const SMA_GENERAL_CV: CVData = {
+  meta: {
+    templateId: 'modern-clean',
+    language: 'id',
+    audienceMode: 'high-school',
+    paperSize: 'a4',
+    accentColor: '#1d4ed8',
+    fontFamily: 'default',
+    fontScale: 'md',
+    spacingScale: 'normal',
+    linkDisplayMode: 'url',
+    sectionOrder: [
+      'education',
+      'organizations',
+      'awards',
+      'experience',
+      'projects',
+      'skills',
+      'certifications',
+    ],
+  },
+  profile: {
+    fullName: 'Aulia Ramadhani',
+    targetRole: 'Siswa Kelas XII SMA (MIPA) - Pendaftar Beasiswa / Kerja Paruh Waktu',
+    summary:
+      'Siswa kelas XII SMA Negeri 5 Bandung dengan rata-rata nilai rapor 92.8/100 yang aktif di kepengurusan OSIS, lomba olimpiade sains, dan kegiatan sosial. Terbiasa memimpin rapat panitia, menyusun laporan kegiatan, dan mengelola konten media sosial acara sekolah.',
+    email: 'aulia.ramadhani@example.com',
+    phone: '+62 812-7788-4455',
+    location: 'Bandung, Indonesia',
+    links: [{ id: 'lnk-sma-1', label: 'Portofolio', url: 'canva.site/auliaramadhani' }],
+    photoDataUrl: undefined,
+    showPhoto: false,
+  },
+  educations: [
+    {
+      id: 'edu-sma-1',
+      institution: 'SMA Negeri 5 Bandung',
+      degree: 'SMA',
+      fieldOfStudy: 'Peminatan MIPA (Matematika & Ilmu Pengetahuan Alam)',
+      startDate: '2024-07',
+      endDate: '2027-05',
+      isCurrent: true,
+      semester: 'Kelas XII',
+      gpa: '92.8 / 100',
+      scoreType: 'average',
+      relevantCoursework: 'Matematika Peminatan, Informatika, Bahasa Inggris, Ekonomi',
+      highlights: [
+        'Masuk peringkat 5 besar paralel angkatan semester 1 sampai 5.',
+      ],
+    },
+  ],
+  experiences: [
+    {
+      id: 'exp-sma-1',
+      company: 'Bimbingan Belajar & Les Privat Mandiri',
+      role: 'Tutor Matematika SD/SMP (Paruh Waktu)',
+      location: 'Bandung',
+      startDate: '2025-08',
+      endDate: '',
+      isCurrent: true,
+      highlights: [
+        'Membimbing 6 siswa SD dan SMP sebanyak 2 kali seminggu untuk persiapan ulangan harian dan ujian akhir.',
+        'Menyusun lembar latihan ringkas sehingga rata-rata nilai matematika siswa meningkat 12 poin.',
+      ],
+    },
+  ],
+  organizations: [
+    {
+      id: 'org-sma-1',
+      organization: 'OSIS SMA Negeri 5 Bandung',
+      role: 'Sekretaris Umum',
+      location: 'Bandung',
+      startDate: '2025-09',
+      endDate: '2026-08',
+      isCurrent: false,
+      highlights: [
+        'Menyusun proposal, notulensi rapat, dan laporan pertanggungjawaban untuk 9 program kerja tahunan OSIS.',
+        'Mengelola jadwal koordinasi antara 32 pengurus OSIS dan pihak kesiswaan sekolah.',
+      ],
+    },
+    {
+      id: 'org-sma-2',
+      organization: 'Panitia Pentas Seni (Pensi) Tahunan Sekolah',
+      role: 'Koordinator Divisi Publikasi & Dokumentasi',
+      location: 'Bandung',
+      startDate: '2025-10',
+      endDate: '2026-02',
+      isCurrent: false,
+      highlights: [
+        'Memimpin tim 8 siswa mengelola publikasi Instagram acara yang menjangkau 1.200+ siswa dan alumni.',
+      ],
+    },
+    {
+      id: 'org-sma-3',
+      organization: 'Ekstrakurikuler Karya Ilmiah Remaja (KIR)',
+      role: 'Anggota Aktif',
+      location: 'Bandung',
+      startDate: '2024-08',
+      endDate: '',
+      isCurrent: true,
+      highlights: [
+        'Meneliti pengelolaan sampah organik kantin sekolah menjadi kompos cair bersama tim riset sekolah.',
+      ],
+    },
+  ],
+  projects: [
+    {
+      id: 'prj-sma-1',
+      name: 'Gerakan Literasi & Pojok Baca Digital Sekolah',
+      role: 'Inisiator & Pengelola',
+      year: '2026',
+      url: '',
+      description: 'Katalog peminjaman buku dan rekomendasi bacaan berbasis Google Sheets untuk siswa.',
+      highlights: [
+        'Menghimpun 140+ buku donasi siswa dan mempermudah pencatatan peminjaman perpustakaan kelas.',
+      ],
+    },
+  ],
+  awards: [
+    {
+      id: 'awd-sma-1',
+      title: 'Finalis Olimpiade Sains Nasional (OSN) Bidang Matematika Tingkat Provinsi',
+      issuer: 'Pusat Prestasi Nasional (Puspresnas)',
+      year: '2026',
+      description: 'Mewakili Kota Bandung pada seleksi tingkat Provinsi Jawa Barat.',
+    },
+    {
+      id: 'awd-sma-2',
+      title: 'Juara 3 Lomba Debat Bahasa Indonesia (LDBI) Tingkat Kota',
+      issuer: 'Dinas Pendidikan Kota Bandung',
+      year: '2025',
+      description: 'Berperan sebagai pembicara pertama dalam tim debat sekolah.',
+    },
+  ],
+  skillGroups: [
+    {
+      id: 'skl-sma-1',
+      category: 'Komputer & Digital',
+      items: ['Microsoft Word', 'Microsoft Excel', 'Google Workspace', 'Canva', 'CapCut'],
+    },
+    {
+      id: 'skl-sma-2',
+      category: 'Soft Skills',
+      items: ['Public Speaking', 'Penulisan Proposal', 'Manajemen Waktu', 'Kepemimpinan Tim'],
+    },
+    {
+      id: 'skl-sma-3',
+      category: 'Bahasa',
+      items: ['Bahasa Indonesia (Aktif)', 'Bahasa Inggris (Menengah)'],
+    },
+  ],
+  certifications: [
+    {
+      id: 'crt-sma-1',
+      name: 'Pelatihan Dasar Microsoft Excel & Pengolahan Data',
+      issuer: 'MySkill / Pelatihan Daring',
+      year: '2026',
+      credentialUrl: '',
+    },
+  ],
+};
 
 const STUDENT_INTERN_CV: CVData = {
   meta: {
     templateId: 'classic-ats',
     language: 'id',
+    audienceMode: 'university',
     paperSize: 'a4',
     accentColor: '#1d4ed8',
     fontFamily: 'default',
@@ -31,7 +363,7 @@ const STUDENT_INTERN_CV: CVData = {
   },
   profile: {
     fullName: 'Nadia Kusuma',
-    targetRole: 'Mahasiswa Teknik Informatika — Calon Frontend Developer Intern',
+    targetRole: 'Mahasiswa Teknik Informatika - Calon Frontend Developer Intern',
     summary:
       'Mahasiswa aktif semester 6 Ilmu Komputer dengan fokus pada pengembangan antarmuka web modern menggunakan React dan TypeScript. Aktif sebagai asisten praktikum dan pengurus divisi teknologi himpunan mahasiswa.',
     email: 'nadia.kusuma@example.com',
@@ -55,10 +387,11 @@ const STUDENT_INTERN_CV: CVData = {
       isCurrent: true,
       semester: 'Semester 6',
       gpa: '3.86 / 4.00',
+      scoreType: 'gpa',
       relevantCoursework:
         'Struktur Data & Algoritma, Pemrograman Web, Rekayasa Perangkat Lunak, Basis Data',
       highlights: [
-        'Penerima Beasiswa Unggulan Akademik Tahun 2024–2025.',
+        'Penerima Beasiswa Unggulan Akademik Tahun 2024-2025.',
       ],
     },
   ],
@@ -162,6 +495,7 @@ const STUDENT_ORG_CV: CVData = {
   meta: {
     templateId: 'modern-clean',
     language: 'id',
+    audienceMode: 'university',
     paperSize: 'a4',
     accentColor: '#1d4ed8',
     fontFamily: 'default',
@@ -180,7 +514,7 @@ const STUDENT_ORG_CV: CVData = {
   },
   profile: {
     fullName: 'Dimas Arya Pratama',
-    targetRole: 'Mahasiswa Ilmu Komunikasi — Calon Staf Acara & Humas',
+    targetRole: 'Mahasiswa Ilmu Komunikasi - Calon Staf Acara & Humas',
     summary:
       'Mahasiswa aktif semester 4 Ilmu Komunikasi yang terbiasa merancang konsep acara, membangun kemitraan media, dan mengoordinasikan tim lintas divisi di organisasi mahasiswa serta kepanitiaan tingkat fakultas.',
     email: 'dimas.arya@example.com',
@@ -204,6 +538,7 @@ const STUDENT_ORG_CV: CVData = {
       isCurrent: true,
       semester: 'Semester 4',
       gpa: '3.78 / 4.00',
+      scoreType: 'gpa',
       relevantCoursework: 'Komunikasi Organisasi, Public Relations, Manajemen Event',
       highlights: [
         'Aktif dalam kelompok studi jurnalistik dan komunikasi publik kampus.',
@@ -282,17 +617,32 @@ const STUDENT_ORG_CV: CVData = {
 
 export const SAMPLE_PRESETS: readonly SamplePresetOption[] = [
   {
+    id: 'smk-job',
+    group: 'high-school',
+    label: 'Lulusan SMK - Melamar Kerja / PKL',
+    data: SMK_JOB_CV,
+  },
+  {
+    id: 'sma-general',
+    group: 'high-school',
+    label: 'Siswa / Lulusan SMA - Beasiswa, OSIS & Part-time',
+    data: SMA_GENERAL_CV,
+  },
+  {
     id: 'student-intern',
-    label: 'Mahasiswa — Daftar Magang',
+    group: 'higher-ed',
+    label: 'Mahasiswa - Daftar Magang',
     data: STUDENT_INTERN_CV,
   },
   {
     id: 'student-org',
-    label: 'Mahasiswa — Organisasi / Kepanitiaan',
+    group: 'higher-ed',
+    label: 'Mahasiswa - Organisasi / Kepanitiaan',
     data: STUDENT_ORG_CV,
   },
   {
     id: 'fresh-grad',
+    group: 'higher-ed',
     label: 'Fresh Graduate / Pencari Kerja',
     data: SAMPLE_CV,
   },

@@ -1,12 +1,15 @@
-import { AwardItem } from '../../types/cv';
+import { AwardItem, CVAudienceMode } from '../../types/cv';
 import { moveItem } from '../../utils/reorder';
 
 interface Props {
   items: AwardItem[];
+  audienceMode: CVAudienceMode;
   onChange: (next: AwardItem[]) => void;
 }
 
-export function AwardsForm({ items, onChange }: Props) {
+export function AwardsForm({ items, audienceMode, onChange }: Props) {
+  const isHighSchool = audienceMode === 'high-school';
+
   const addItem = () => {
     onChange([
       ...items,
@@ -29,6 +32,7 @@ export function AwardsForm({ items, onChange }: Props) {
             <div className="flex items-center gap-1.5 text-xs">
               <button
                 type="button"
+                aria-label={`Pindah prestasi ${idx + 1} ke atas`}
                 onClick={() => onChange(moveItem(items, idx, 'up'))}
                 disabled={idx === 0}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -37,6 +41,7 @@ export function AwardsForm({ items, onChange }: Props) {
               </button>
               <button
                 type="button"
+                aria-label={`Pindah prestasi ${idx + 1} ke bawah`}
                 onClick={() => onChange(moveItem(items, idx, 'down'))}
                 disabled={idx === items.length - 1}
                 className="rounded border border-slate-300 px-1.5 py-0.5 disabled:opacity-40"
@@ -58,7 +63,11 @@ export function AwardsForm({ items, onChange }: Props) {
               Nama Prestasi / Lomba / Beasiswa
               <input
                 type="text"
-                placeholder="mis. Juara 2 Hackathon / Penerima Beasiswa"
+                placeholder={
+                  isHighSchool
+                    ? 'mis. Finalis OSN Matematika / Juara 2 LKS SMK / Peringkat 3 Paralel'
+                    : 'mis. Juara 2 Hackathon / Penerima Beasiswa'
+                }
                 value={award.title}
                 onChange={(e) => updateItem(idx, { title: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -68,7 +77,11 @@ export function AwardsForm({ items, onChange }: Props) {
               Penyelenggara / Instansi
               <input
                 type="text"
-                placeholder="mis. Kemdikbudristek / Universitas"
+                placeholder={
+                  isHighSchool
+                    ? 'mis. Puspresnas / Dinas Pendidikan Kota'
+                    : 'mis. Kemdikbudristek / Universitas'
+                }
                 value={award.issuer}
                 onChange={(e) => updateItem(idx, { issuer: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -78,7 +91,7 @@ export function AwardsForm({ items, onChange }: Props) {
               Tahun
               <input
                 type="text"
-                placeholder="mis. 2025"
+                placeholder="mis. 2026"
                 value={award.year}
                 onChange={(e) => updateItem(idx, { year: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"
@@ -88,7 +101,11 @@ export function AwardsForm({ items, onChange }: Props) {
               Deskripsi Singkat (Opsional)
               <input
                 type="text"
-                placeholder="mis. Bersaing dengan 120 tim nasional"
+                placeholder={
+                  isHighSchool
+                    ? 'mis. Mewakili sekolah di seleksi tingkat kota/provinsi'
+                    : 'mis. Bersaing dengan 120 tim nasional'
+                }
                 value={award.description || ''}
                 onChange={(e) => updateItem(idx, { description: e.target.value })}
                 className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm"

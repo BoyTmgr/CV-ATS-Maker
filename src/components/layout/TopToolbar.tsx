@@ -21,6 +21,7 @@ interface Props {
   updateMeta: (patch: Partial<CVMeta>) => void;
   onImportCV: (data: CVData) => void;
   onImportError: (msg: string) => void;
+  onExportJson?: () => void;
   onLoadSample: (presetId: SamplePresetId) => void;
   onResetEmpty: () => void;
 }
@@ -28,7 +29,7 @@ interface Props {
 const SELECT_CLASS =
   'h-8 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-800 shadow-2xs hover:border-slate-300 focus:border-blue-500 focus:outline-none';
 
-const LABEL_CLASS = 'flex items-center gap-1.5 text-[11px] font-medium text-slate-500';
+const LABEL_CLASS = 'flex items-center gap-1.5 text-[11px] font-medium text-slate-600';
 
 const SECONDARY_BTN_CLASS =
   'inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50';
@@ -38,10 +39,14 @@ export function TopToolbar({
   updateMeta,
   onImportCV,
   onImportError,
+  onExportJson,
   onLoadSample,
   onResetEmpty,
 }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const highSchoolPresets = SAMPLE_PRESETS.filter((p) => p.group === 'high-school');
+  const higherEdPresets = SAMPLE_PRESETS.filter((p) => p.group === 'higher-ed');
+  const supportsAccentColor = cv.meta.templateId === 'modern-clean';
 
   const handleImportChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -56,6 +61,11 @@ export function TopToolbar({
     e.target.value = '';
   };
 
+  const handleExportJson = () => {
+    downloadCVJson(cv);
+    onExportJson?.();
+  };
+
   return (
     <header className="no-print border-b border-slate-200 bg-white/95 backdrop-blur-xs lg:sticky lg:top-0 lg:z-20">
       {/* Tier 1: Brand & File/Export Actions */}
@@ -68,9 +78,9 @@ export function TopToolbar({
             <h1 className="text-base leading-tight font-bold tracking-tight text-slate-900">
               CV ATS Maker
             </h1>
-            <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+            <p className="inline-flex items-center gap-1.5 text-[11px] text-slate-600">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              Auto-save lokal aktif • Ramah ATS
+              Auto-save lokal aktif • SMA/SMK, Mahasiswa &amp; Kerja
             </p>
           </div>
         </div>
@@ -87,11 +97,20 @@ export function TopToolbar({
             className="h-8 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 focus:border-blue-500 focus:bg-white focus:outline-none"
           >
             <option value="">Contoh CV...</option>
-            {SAMPLE_PRESETS.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.label}
-              </option>
-            ))}
+            <optgroup label="Pelajar &amp; Lulusan SMA / SMK">
+              {highSchoolPresets.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Mahasiswa &amp; Lulusan Kuliah">
+              {higherEdPresets.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </optgroup>
           </select>
 
           <div className="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true" />
@@ -114,7 +133,7 @@ export function TopToolbar({
             </button>
             <button
               type="button"
-              onClick={() => downloadCVJson(cv)}
+              onClick={handleExportJson}
               className={SECONDARY_BTN_CLASS}
             >
               <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
@@ -132,7 +151,9 @@ export function TopToolbar({
 
           <button
             type="button"
-            onClick={() => triggerPrintPDF(cv.profile.fullName, cv.profile.targetRole)}
+            onClick={() =>
+              triggerPrintPDF(cv.profile.fullName, cv.profile.targetRole, cv.meta.paperSize)
+            }
             className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
@@ -253,16 +274,18 @@ export function TopToolbar({
               </select>
             </label>
 
-            <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-500 shadow-2xs hover:border-slate-300">
-              <span>Warna</span>
-              <input
-                aria-label="Warna Aksen"
-                type="color"
-                value={cv.meta.accentColor}
-                onChange={(e) => updateMeta({ accentColor: e.target.value })}
-                className="h-5 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
-              />
-            </label>
+            {supportsAccentColor && (
+              <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-600 shadow-2xs hover:border-slate-300">
+                <span>Warna Aksen</span>
+                <input
+                  aria-label="Warna Aksen"
+                  type="color"
+                  value={cv.meta.accentColor}
+                  onChange={(e) => updateMeta({ accentColor: e.target.value })}
+                  className="h-5 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+              </label>
+            )}
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ describe('CV Data & Labels', () => {
     expect(DEFAULT_CV.meta.templateId).toBe('classic-ats');
     expect(DEFAULT_CV.meta.language).toBe('id');
     expect(DEFAULT_CV.meta.fontFamily).toBe('default');
+    expect(DEFAULT_CV.meta.audienceMode).toBe('university');
     expect(DEFAULT_CV.meta.sectionOrder).toEqual([
       'education',
       'experience',
@@ -43,7 +44,7 @@ describe('CV Data & Labels', () => {
     expect(SAMPLE_CV.skillGroups.length).toBeGreaterThan(0);
   });
 
-  it('returns Indonesian and English section labels accurately', () => {
+  it('returns Indonesian and English section labels tailored for high-school vs university modes', () => {
     expect(getCVLabels('id').experience).toBe('Pengalaman Kerja & Magang');
     expect(getCVLabels('en').experience).toBe('Work & Internship Experience');
     expect(getCVLabels('id').organizations).toBe('Organisasi & Kepanitiaan');
@@ -56,28 +57,64 @@ describe('CV Data & Labels', () => {
     expect(getCVLabels('en').expected).toBe('Expected');
     expect(getCVLabels('id').relevantCoursework).toBe('Mata Kuliah Relevan');
     expect(getCVLabels('en').relevantCoursework).toBe('Relevant Coursework');
+    expect(getCVLabels('id').averageScore).toBe('Nilai Rata-Rata');
+    expect(getCVLabels('en').averageScore).toBe('Average Score');
+    expect(getCVLabels('id').relevantSubjects).toBe('Mata Pelajaran / Kompetensi Relevan');
+    expect(getCVLabels('en').relevantSubjects).toBe('Relevant Subjects & Competencies');
+
+    const hsId = getCVLabels('id', 'high-school');
+    expect(hsId.experience).toBe('Pengalaman Kerja, PKL & Magang');
+    expect(hsId.organizations).toBe('Organisasi, Ekstrakurikuler & Kepanitiaan');
+    expect(hsId.certifications).toBe('Sertifikasi & Pelatihan');
+
+    const hsEn = getCVLabels('en', 'high-school');
+    expect(hsEn.experience).toBe('Work, Internship & Practical Experience');
+    expect(hsEn.organizations).toBe('Organizations & Extracurricular Activities');
+    expect(hsEn.certifications).toBe('Certifications & Training');
   });
 
-  it('provides 3 sample presets tailored for active students and fresh graduates', () => {
+  it('provides 5 sample presets covering SMA/SMK, active university students, and fresh graduates', () => {
     expect(SAMPLE_PRESETS.map((p) => p.id)).toEqual([
+      'smk-job',
+      'sma-general',
       'student-intern',
       'student-org',
       'fresh-grad',
     ]);
 
+    const smk = getSamplePreset('smk-job');
+    expect(smk.meta.audienceMode).toBe('high-school');
+    expect(smk.meta.sectionOrder[0]).toBe('education');
+    expect(smk.educations[0].degree).toBe('SMK');
+    expect(smk.educations[0].scoreType).toBe('average');
+    expect(smk.experiences.length).toBeGreaterThan(0);
+    expect(smk.certifications.length).toBeGreaterThan(0);
+
+    const sma = getSamplePreset('sma-general');
+    expect(sma.meta.audienceMode).toBe('high-school');
+    expect(sma.meta.sectionOrder[0]).toBe('education');
+    expect(sma.educations[0].degree).toBe('SMA');
+    expect(sma.educations[0].isCurrent).toBe(true);
+    expect(sma.educations[0].scoreType).toBe('average');
+    expect(sma.organizations.length).toBeGreaterThan(0);
+    expect(sma.awards.length).toBeGreaterThan(0);
+
     const intern = getSamplePreset('student-intern');
+    expect(intern.meta.audienceMode).toBe('university');
     expect(intern.meta.sectionOrder[0]).toBe('education');
     expect(intern.educations[0].isCurrent).toBe(true);
     expect(intern.organizations.length).toBeGreaterThan(0);
     expect(intern.awards.length).toBeGreaterThan(0);
 
     const org = getSamplePreset('student-org');
+    expect(org.meta.audienceMode).toBe('university');
     expect(org.meta.sectionOrder[0]).toBe('education');
     expect(org.experiences).toHaveLength(0);
     expect(org.organizations.length).toBeGreaterThan(0);
     expect(org.awards.length).toBeGreaterThan(0);
 
     const grad = getSamplePreset('fresh-grad');
+    expect(grad.meta.audienceMode).toBe('professional');
     expect(grad.meta.sectionOrder[0]).toBe('experience');
   });
 });
